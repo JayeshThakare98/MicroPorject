@@ -1,0 +1,10 @@
+package edu.college.department.exception;
+import edu.college.department.dto.ApiError; import java.util.NoSuchElementException; import javax.servlet.http.HttpServletRequest; import org.slf4j.*; import org.springframework.http.*; import org.springframework.web.bind.MethodArgumentNotValidException; import org.springframework.web.bind.annotation.*; import org.springframework.dao.DataIntegrityViolationException;
+@RestControllerAdvice public class GlobalExceptionHandler { private static final Logger logger=LoggerFactory.getLogger(GlobalExceptionHandler.class);
+ @ExceptionHandler(NoSuchElementException.class) public ResponseEntity<ApiError> missing(Exception e,HttpServletRequest r){return response(404,"Not Found",e.getMessage(),r);}
+ @ExceptionHandler({IllegalArgumentException.class,MethodArgumentNotValidException.class,org.springframework.http.converter.HttpMessageNotReadableException.class}) public ResponseEntity<ApiError> invalid(Exception e,HttpServletRequest r){String message=e.getMessage(); if(e instanceof MethodArgumentNotValidException) message="Request validation failed"; return response(400,"Bad Request",message,r);}
+ @ExceptionHandler(edu.college.department.exception.DuplicateRecordException.class) public ResponseEntity<ApiError> duplicate(Exception e,HttpServletRequest r){return response(409,"Conflict",e.getMessage(),r);}
+ @ExceptionHandler(DataIntegrityViolationException.class) public ResponseEntity<ApiError> conflict(Exception e,HttpServletRequest r){logger.warn("Database uniqueness constraint rejected a request");return response(409,"Conflict","Duplicate value violates a unique constraint",r);}
+ @ExceptionHandler(Exception.class) public ResponseEntity<ApiError> unexpected(Exception e,HttpServletRequest r){logger.error("Unexpected request failure",e);return response(500,"Internal Server Error","An unexpected error occurred",r);}
+ private ResponseEntity<ApiError> response(int s,String error,String message,HttpServletRequest r){return ResponseEntity.status(s).body(new ApiError(s,error,message,r.getRequestURI()));}
+}

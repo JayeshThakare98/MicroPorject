@@ -1,0 +1,3 @@
+# Testing guide
+
+Run `mvn clean test` and `mvn clean package` from each application directory. Unit tests use Mockito and do not require a database. Database schema validation requires MySQL: create the databases, start each service, and check that Flyway applies V1 and Hibernate validates the mapping. No Testcontainers setup is included. Start the four services in documented order, import the Postman collection, create a department, use its generated ID, and test the `/details` endpoints. Stop Department Service temporarily to observe the fallback, then restore it and retry after the configured 10-second open interval.

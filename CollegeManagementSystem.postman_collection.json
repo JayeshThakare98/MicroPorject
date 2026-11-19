@@ -1,0 +1,363 @@
+{
+  "info": {
+    "name": "College Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "CRUD and discovery workflow; start all services first."
+  },
+  "variable": [
+    {
+      "key": "eureka",
+      "value": "http://localhost:8761"
+    },
+    {
+      "key": "studentBase",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "teacherBase",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "departmentBase",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "departmentId",
+      "value": ""
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    },
+    {
+      "key": "teacherId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Eureka",
+      "item": [
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{eureka}}/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Department Service",
+      "item": [
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"departmentName\":\"Computer Science\",\"departmentCode\":\"CSE\",\"description\":\"Computing\",\"location\":\"North Block\",\"contactEmail\":\"cse@example.edu\",\"status\":\"ACTIVE\"}"
+            },
+            "url": "{{departmentBase}}/api/departments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('departmentId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Departments",
+          "request": {
+            "method": "GET",
+            "url": "{{departmentBase}}/api/departments?page=0&size=20&sort=id"
+          }
+        },
+        {
+          "name": "Read Department",
+          "request": {
+            "method": "GET",
+            "url": "{{departmentBase}}/api/departments/{{departmentId}}"
+          }
+        },
+        {
+          "name": "Update department",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{departmentBase}}/api/departments/{{departmentId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"departmentName\": \"Computer Science\", \"departmentCode\": \"CSE\", \"description\": \"Computing\", \"location\": \"North Block\", \"contactEmail\": \"cse@example.edu\", \"status\": \"ACTIVE\"}"
+            }
+          }
+        },
+        {
+          "name": "Delete department",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{departmentBase}}/api/departments/{{departmentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Student Service",
+      "item": [
+        {
+          "name": "Create Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstName\":\"Asha\",\"lastName\":\"Rao\",\"email\":\"asha@example.edu\",\"phoneNumber\":\"9876543210\",\"course\":\"BSc Computer Science\",\"departmentId\":{{departmentId}},\"status\":\"ACTIVE\"}"
+            },
+            "url": "{{studentBase}}/api/students"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('studentId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read Student",
+          "request": {
+            "method": "GET",
+            "url": "{{studentBase}}/api/students/{{studentId}}"
+          }
+        },
+        {
+          "name": "List Students",
+          "request": {
+            "method": "GET",
+            "url": "{{studentBase}}/api/students?page=0&size=20&sort=id"
+          }
+        },
+        {
+          "name": "Student Details",
+          "request": {
+            "method": "GET",
+            "url": "{{studentBase}}/api/students/{{studentId}}/details"
+          }
+        },
+        {
+          "name": "Update student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{studentBase}}/api/students/{{studentId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstName\": \"Asha\", \"lastName\": \"Rao\", \"email\": \"asha@example.edu\", \"course\": \"BSc Computer Science\", \"departmentId\": \"{{departmentId}}\", \"status\": \"ACTIVE\"}"
+            }
+          }
+        },
+        {
+          "name": "Delete student",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{studentBase}}/api/students/{{studentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teacher Service",
+      "item": [
+        {
+          "name": "Create Teacher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstName\":\"Dev\",\"lastName\":\"Shah\",\"email\":\"dev@example.edu\",\"phoneNumber\":\"9876543211\",\"qualification\":\"MSc\",\"specialization\":\"Networks\",\"experienceYears\":5,\"departmentId\":{{departmentId}},\"status\":\"ACTIVE\"}"
+            },
+            "url": "{{teacherBase}}/api/teachers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('teacherId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read Teacher",
+          "request": {
+            "method": "GET",
+            "url": "{{teacherBase}}/api/teachers/{{teacherId}}"
+          }
+        },
+        {
+          "name": "List Teachers",
+          "request": {
+            "method": "GET",
+            "url": "{{teacherBase}}/api/teachers?page=0&size=20&sort=id"
+          }
+        },
+        {
+          "name": "Teacher Details",
+          "request": {
+            "method": "GET",
+            "url": "{{teacherBase}}/api/teachers/{{teacherId}}/details"
+          }
+        },
+        {
+          "name": "Update teacher",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{teacherBase}}/api/teachers/{{teacherId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstName\": \"Dev\", \"lastName\": \"Shah\", \"email\": \"dev@example.edu\", \"qualification\": \"MSc\", \"specialization\": \"Networks\", \"experienceYears\": 5, \"departmentId\": \"{{departmentId}}\", \"status\": \"ACTIVE\"}"
+            }
+          }
+        },
+        {
+          "name": "Delete teacher",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{teacherBase}}/api/teachers/{{teacherId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health Checks",
+      "item": [
+        {
+          "name": "Eureka Health",
+          "request": {
+            "method": "GET",
+            "url": "{{eureka}}/actuator/health"
+          }
+        },
+        {
+          "name": "Student Health",
+          "request": {
+            "method": "GET",
+            "url": "{{studentBase}}/actuator/health"
+          }
+        },
+        {
+          "name": "Teacher Health",
+          "request": {
+            "method": "GET",
+            "url": "{{teacherBase}}/actuator/health"
+          }
+        },
+        {
+          "name": "Department Health",
+          "request": {
+            "method": "GET",
+            "url": "{{departmentBase}}/actuator/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Handling",
+      "item": [
+        {
+          "name": "Invalid student request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{studentBase}}/api/students",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"invalid\", \"status\": \"UNKNOWN\"}"
+            }
+          }
+        },
+        {
+          "name": "Missing department",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{departmentBase}}/api/departments/999999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Circuit Breaker",
+      "description": "Stop Department Service, call Student Details or Teacher Details to observe departmentAvailable=false. Restart Department Service and retry after the 10-second wait interval.",
+      "item": [
+        {
+          "name": "Student details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{studentBase}}/api/students/{{studentId}}/details"
+          }
+        },
+        {
+          "name": "Teacher details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{teacherBase}}/api/teachers/{{teacherId}}/details"
+          }
+        }
+      ]
+    }
+  ]
+}
