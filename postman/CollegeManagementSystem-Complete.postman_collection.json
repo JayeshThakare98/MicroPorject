@@ -1,0 +1,899 @@
+{
+  "info": {
+    "name": "College Management System - Complete (Per Service + Microservice Flow)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete Postman collection organized by individual service (Eureka, Department, Student, Teacher) followed by an ordered Microservice Communication Flow testing Eureka discovery, inter-service calls, and Resilience4j circuit breaker fallback."
+  },
+  "variable": [
+    {
+      "key": "eurekaBase",
+      "value": "http://localhost:8761"
+    },
+    {
+      "key": "departmentBase",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "studentBase",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "teacherBase",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "departmentId",
+      "value": "1"
+    },
+    {
+      "key": "studentId",
+      "value": "1"
+    },
+    {
+      "key": "teacherId",
+      "value": "1"
+    },
+    {
+      "key": "msDepartmentId",
+      "value": "1"
+    },
+    {
+      "key": "msStudentId",
+      "value": "1"
+    },
+    {
+      "key": "msTeacherId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Eureka Server (:8761)",
+      "description": "Service Discovery server endpoints.",
+      "item": [
+        {
+          "name": "Eureka Dashboard (HTML)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{eurekaBase}}/"
+          }
+        },
+        {
+          "name": "List Registered Services (JSON)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{eurekaBase}}/eureka/apps"
+          }
+        },
+        {
+          "name": "Eureka Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{eurekaBase}}/actuator/health"
+          }
+        },
+        {
+          "name": "Eureka Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{eurekaBase}}/actuator/info"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Department Service (:8083)",
+      "description": "Standalone CRUD, pagination, sorting, search, and ops endpoints for department-service.",
+      "item": [
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"Computer Science\",\n  \"departmentCode\": \"CSE\",\n  \"description\": \"Computing and Software Engineering\",\n  \"location\": \"North Block\",\n  \"contactEmail\": \"cse@example.edu\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{departmentBase}}/api/departments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('departmentId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Departments (Paginated & Sorted)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{departmentBase}}/api/departments?page=0&size=20&sort=id&direction=asc",
+              "host": [
+                "{{departmentBase}}"
+              ],
+              "path": [
+                "api",
+                "departments"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "id",
+                  "description": "Allowed: id, departmentName, departmentCode, location, status, createdAt, updatedAt"
+                },
+                {
+                  "key": "direction",
+                  "value": "asc",
+                  "description": "asc or desc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Departments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{departmentBase}}/api/departments?search=departmentName&q=Computer&page=0&size=20&sort=departmentName&direction=asc",
+              "host": [
+                "{{departmentBase}}"
+              ],
+              "path": [
+                "api",
+                "departments"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "departmentName",
+                  "description": "Allowed: departmentName, departmentCode, location"
+                },
+                {
+                  "key": "q",
+                  "value": "Computer"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "departmentName"
+                },
+                {
+                  "key": "direction",
+                  "value": "asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Department by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{departmentBase}}/api/departments/{{departmentId}}"
+          }
+        },
+        {
+          "name": "Update Department",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"Computer Science and Engineering\",\n  \"departmentCode\": \"CSE\",\n  \"description\": \"Updated computing department\",\n  \"location\": \"North Block - Wing A\",\n  \"contactEmail\": \"cse-head@example.edu\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{departmentBase}}/api/departments/{{departmentId}}"
+          }
+        },
+        {
+          "name": "Delete Department",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{departmentBase}}/api/departments/{{departmentId}}"
+          }
+        },
+        {
+          "name": "Department Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{departmentBase}}/actuator/health"
+          }
+        },
+        {
+          "name": "Department OpenAPI Spec",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{departmentBase}}/v3/api-docs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Student Service (:8081)",
+      "description": "Standalone CRUD, pagination, sorting, search, departmentId filter, and ops endpoints for student-service.",
+      "item": [
+        {
+          "name": "Create Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Asha\",\n  \"lastName\": \"Rao\",\n  \"email\": \"asha@example.edu\",\n  \"phoneNumber\": \"9876543210\",\n  \"gender\": \"Female\",\n  \"dateOfBirth\": \"2004-05-15\",\n  \"address\": \"12 MG Road\",\n  \"city\": \"Pune\",\n  \"state\": \"Maharashtra\",\n  \"country\": \"India\",\n  \"postalCode\": \"411001\",\n  \"admissionDate\": \"2023-08-01\",\n  \"course\": \"BSc Computer Science\",\n  \"departmentId\": {{departmentId}},\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{studentBase}}/api/students"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('studentId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Students (Paginated & Sorted)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{studentBase}}/api/students?page=0&size=20&sort=id&direction=asc",
+              "host": [
+                "{{studentBase}}"
+              ],
+              "path": [
+                "api",
+                "students"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "id",
+                  "description": "Allowed: id, firstName, lastName, email, city, course, departmentId, status, createdAt"
+                },
+                {
+                  "key": "direction",
+                  "value": "asc",
+                  "description": "asc or desc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Students",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{studentBase}}/api/students?search=course&q=Computer&page=0&size=20&sort=firstName&direction=asc",
+              "host": [
+                "{{studentBase}}"
+              ],
+              "path": [
+                "api",
+                "students"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "course",
+                  "description": "Allowed: firstName, city, course"
+                },
+                {
+                  "key": "q",
+                  "value": "Computer"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "firstName"
+                },
+                {
+                  "key": "direction",
+                  "value": "asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filter Students by Department ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{studentBase}}/api/students?departmentId={{departmentId}}&page=0&size=20&sort=id&direction=asc",
+              "host": [
+                "{{studentBase}}"
+              ],
+              "path": [
+                "api",
+                "students"
+              ],
+              "query": [
+                {
+                  "key": "departmentId",
+                  "value": "{{departmentId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "id"
+                },
+                {
+                  "key": "direction",
+                  "value": "asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Student by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{studentBase}}/api/students/{{studentId}}"
+          }
+        },
+        {
+          "name": "Update Student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Asha\",\n  \"lastName\": \"Rao\",\n  \"email\": \"asha@example.edu\",\n  \"phoneNumber\": \"9876543210\",\n  \"gender\": \"Female\",\n  \"dateOfBirth\": \"2004-05-15\",\n  \"address\": \"12 MG Road\",\n  \"city\": \"Pune\",\n  \"state\": \"Maharashtra\",\n  \"country\": \"India\",\n  \"postalCode\": \"411001\",\n  \"admissionDate\": \"2023-08-01\",\n  \"course\": \"MSc Computer Science\",\n  \"departmentId\": {{departmentId}},\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{studentBase}}/api/students/{{studentId}}"
+          }
+        },
+        {
+          "name": "Delete Student",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{studentBase}}/api/students/{{studentId}}"
+          }
+        },
+        {
+          "name": "Student Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{studentBase}}/actuator/health"
+          }
+        },
+        {
+          "name": "Student OpenAPI Spec",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{studentBase}}/v3/api-docs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Teacher Service (:8082)",
+      "description": "Standalone CRUD, pagination, sorting, search, departmentId filter, and ops endpoints for teacher-service.",
+      "item": [
+        {
+          "name": "Create Teacher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Dev\",\n  \"lastName\": \"Shah\",\n  \"email\": \"dev@example.edu\",\n  \"phoneNumber\": \"9876543211\",\n  \"gender\": \"Male\",\n  \"qualification\": \"MSc\",\n  \"specialization\": \"Networks\",\n  \"experienceYears\": 5,\n  \"joiningDate\": \"2021-07-01\",\n  \"departmentId\": {{departmentId}},\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{teacherBase}}/api/teachers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('teacherId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Teachers (Paginated & Sorted)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{teacherBase}}/api/teachers?page=0&size=20&sort=id&direction=asc",
+              "host": [
+                "{{teacherBase}}"
+              ],
+              "path": [
+                "api",
+                "teachers"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "id",
+                  "description": "Allowed: id, firstName, lastName, email, specialization, qualification, departmentId, status, createdAt"
+                },
+                {
+                  "key": "direction",
+                  "value": "asc",
+                  "description": "asc or desc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Teachers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{teacherBase}}/api/teachers?search=specialization&q=Networks&page=0&size=20&sort=firstName&direction=asc",
+              "host": [
+                "{{teacherBase}}"
+              ],
+              "path": [
+                "api",
+                "teachers"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "specialization",
+                  "description": "Allowed: firstName, specialization, qualification"
+                },
+                {
+                  "key": "q",
+                  "value": "Networks"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "firstName"
+                },
+                {
+                  "key": "direction",
+                  "value": "asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filter Teachers by Department ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{teacherBase}}/api/teachers?departmentId={{departmentId}}&page=0&size=20&sort=id&direction=asc",
+              "host": [
+                "{{teacherBase}}"
+              ],
+              "path": [
+                "api",
+                "teachers"
+              ],
+              "query": [
+                {
+                  "key": "departmentId",
+                  "value": "{{departmentId}}"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "id"
+                },
+                {
+                  "key": "direction",
+                  "value": "asc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Teacher by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{teacherBase}}/api/teachers/{{teacherId}}"
+          }
+        },
+        {
+          "name": "Update Teacher",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Dev\",\n  \"lastName\": \"Shah\",\n  \"email\": \"dev@example.edu\",\n  \"phoneNumber\": \"9876543211\",\n  \"gender\": \"Male\",\n  \"qualification\": \"PhD\",\n  \"specialization\": \"Distributed Systems\",\n  \"experienceYears\": 6,\n  \"joiningDate\": \"2021-07-01\",\n  \"departmentId\": {{departmentId}},\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{teacherBase}}/api/teachers/{{teacherId}}"
+          }
+        },
+        {
+          "name": "Delete Teacher",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{teacherBase}}/api/teachers/{{teacherId}}"
+          }
+        },
+        {
+          "name": "Teacher Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{teacherBase}}/actuator/health"
+          }
+        },
+        {
+          "name": "Teacher OpenAPI Spec",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{teacherBase}}/v3/api-docs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Microservice Communication Flow (Run in Order)",
+      "description": "End-to-end inter-service workflow: verifies Eureka registration, creates linked records across databases, tests Student -> Department and Teacher -> Department calls via Eureka + LoadBalancer, and validates Resilience4j fallback.",
+      "item": [
+        {
+          "name": "Step 1 - Check Eureka Registered Services",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{eurekaBase}}/eureka/apps"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Eureka returns 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const apps = (pm.response.json().applications.application || []).map(a => a.name);",
+                  "pm.test('All 3 services are registered in Eureka', function () {",
+                  "  pm.expect(apps).to.include('DEPARTMENT-SERVICE');",
+                  "  pm.expect(apps).to.include('STUDENT-SERVICE');",
+                  "  pm.expect(apps).to.include('TEACHER-SERVICE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 2 - Create Department (department-service)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentName\": \"Artificial Intelligence\",\n  \"departmentCode\": \"AI\",\n  \"description\": \"AI and Machine Learning\",\n  \"location\": \"East Block\",\n  \"contactEmail\": \"ai@example.edu\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{departmentBase}}/api/departments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Department created (201)', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('msDepartmentId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 3 - Create Student Linked to Department (student-service)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Riya\",\n  \"lastName\": \"Patel\",\n  \"email\": \"riya.ms@example.edu\",\n  \"phoneNumber\": \"9876501234\",\n  \"course\": \"BTech AI\",\n  \"departmentId\": {{msDepartmentId}},\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{studentBase}}/api/students"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student created (201)', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('msStudentId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 4 - Create Teacher Linked to Department (teacher-service)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Arjun\",\n  \"lastName\": \"Mehta\",\n  \"email\": \"arjun.ms@example.edu\",\n  \"phoneNumber\": \"9876505678\",\n  \"qualification\": \"PhD\",\n  \"specialization\": \"Deep Learning\",\n  \"experienceYears\": 8,\n  \"departmentId\": {{msDepartmentId}},\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{teacherBase}}/api/teachers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Teacher created (201)', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('msTeacherId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 5 - Student -> Department Call via Eureka (/details)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{studentBase}}/api/students/{{msStudentId}}/details"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student details returned (200)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Department fetched via microservice call', function () {",
+                  "  pm.expect(body.departmentAvailable).to.eql(true);",
+                  "  pm.expect(body.departmentCode).to.eql('AI');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 6 - Teacher -> Department Call via Eureka (/details)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{teacherBase}}/api/teachers/{{msTeacherId}}/details"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Teacher details returned (200)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Department fetched via microservice call', function () {",
+                  "  pm.expect(body.departmentAvailable).to.eql(true);",
+                  "  pm.expect(body.departmentCode).to.eql('AI');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 7a - Circuit Breaker Fallback Test (Stop department-service first - Student)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{studentBase}}/api/students/{{msStudentId}}/details"
+          }
+        },
+        {
+          "name": "Step 7b - Circuit Breaker Fallback Test (Stop department-service first - Teacher)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{teacherBase}}/api/teachers/{{msTeacherId}}/details"
+          }
+        },
+        {
+          "name": "Step 8a - Cleanup Student",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{studentBase}}/api/students/{{msStudentId}}"
+          }
+        },
+        {
+          "name": "Step 8b - Cleanup Teacher",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{teacherBase}}/api/teachers/{{msTeacherId}}"
+          }
+        },
+        {
+          "name": "Step 8c - Cleanup Department",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{departmentBase}}/api/departments/{{msDepartmentId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
